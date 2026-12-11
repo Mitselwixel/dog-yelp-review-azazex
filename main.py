@@ -68,14 +68,14 @@ def main(argv=None) -> None:
     # compare its sha256 against the hash of the expected bytes, so a
     # truncated or mangled write is caught instead of shipped.
     # The grader reads /output as another user, so the file must end up
-    # mode 0644 (and any directory this program creates, mode 0755):
-    # a file left 0600 fails as "not readable".
+    # mode 0644: a file left 0600 fails as "not readable".
+    # Never chmod the output directory itself: /output is a mount point
+    # owned by root, and chmod on it fails with EPERM under the grader.
     expected = (review + "\n").encode("utf-8")
     try:
         parent = os.path.dirname(output)
         if parent:
             os.makedirs(parent, exist_ok=True)
-            os.chmod(parent, 0o755)
         with open(output, "w", encoding="utf-8", newline="\n") as f:
             f.write(review + "\n")
         os.chmod(output, 0o644)
